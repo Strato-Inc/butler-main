@@ -9,7 +9,13 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+// CORS configuration - allow requests from Vercel frontend
+const corsOptions = {
+  origin: process.env.FRONTEND_URL || '*', // In production, set FRONTEND_URL to your Vercel domain
+  credentials: true,
+  optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
 app.use(express.json());
 
 const apiKey = process.env.GEMINI_API_KEY;
@@ -706,6 +712,10 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`[Server] Listening on ${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`[Server] Listening on port ${PORT}`);
+  console.log(`[Server] Environment: ${process.env.NODE_ENV || 'development'}`);
+  if (process.env.FRONTEND_URL) {
+    console.log(`[Server] Frontend URL: ${process.env.FRONTEND_URL}`);
+  }
 });

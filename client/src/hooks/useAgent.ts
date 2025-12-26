@@ -21,7 +21,21 @@ export const useAgent = () => {
     setError(null);
 
     try {
-      const response = await fetch('/api/chat', {
+      // Use environment variable for API URL, fallback to relative path for dev
+      const apiBaseUrl = import.meta.env.VITE_API_URL;
+      let apiUrl = '/api/chat'; // Default for local dev
+      
+      if (apiBaseUrl) {
+        // If full URL provided, append /api/chat
+        if (apiBaseUrl.startsWith('http')) {
+          apiUrl = `${apiBaseUrl}/api/chat`;
+        } else {
+          // If relative path provided, use as is
+          apiUrl = apiBaseUrl;
+        }
+      }
+      
+      const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
